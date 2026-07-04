@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class: AT 1 Unit 8 Activity 7</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config for Dark Mode and Custom Colors -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#4a90e2',
+                        secondary: '#f39c12'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS for Shiny Frames, Animations and Layout -->
+    <style>
+        body { transition: background-color 0.3s, color 0.3s; }
+        
+        /* Shiny animated border utility */
+        @keyframes shine-gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .shiny-frame {
+            position: relative;
+            background: white;
+            border-radius: 0.5rem;
+            z-index: 1;
+            padding: 2px; /* acts as border width */
+        }
+        .dark .shiny-frame {
+            background: #1f2937;
+        }
+        
+        .shiny-frame::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 0.6rem;
+            background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            background-size: 400%;
+            z-index: -1;
+            animation: shine-gradient 10s linear infinite;
+            opacity: 0.8;
+        }
+
+        /* Form elements */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            font-size: 1.5rem;
+            opacity: 1;
+            filter: drop-shadow(0 0 2px rgba(0,0,0,0.3));
+        }
+        .dark input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+        }
+
+        /* Activity Sections */
+        .activity-section { display: none; animation: fadeIn 0.5s; }
+        .activity-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Memorama Game */
+        .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+        @media (max-width: 640px) { .memory-grid { grid-template-columns: repeat(3, 1fr); } }
+        .memory-card {
+            aspect-ratio: 1;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .memory-card-inner {
+            width: 100%; height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        .memory-card.flipped .memory-card-inner { transform: rotateY(180deg); }
+        .memory-card-front, .memory-card-back {
+            width: 100%; height: 100%;
+            position: absolute;
+            backface-visibility: hidden;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .memory-card-front { background-color: #4a90e2; color: white; font-size: 2rem; }
+        .memory-card-back { background-color: #fff; color: #333; transform: rotateY(180deg); font-weight: bold; border: 2px solid #4a90e2; font-size: 1.1rem; text-align: center; padding: 0.5rem; }
+        .dark .memory-card-back { background-color: #374151; color: #fff; }
+        .memory-card.matched .memory-card-inner { transform: rotateY(180deg); opacity: 0.7; cursor: default; }
+
+        /* Drag and Drop Sentences */
+        .sentence-bank { min-height: 50px; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; border: 2px dashed #cbd5e1; border-radius: 0.5rem; }
+        .dark .sentence-bank { border-color: #4b5563; }
+        .word-pill { padding: 0.5rem 1rem; background-color: #e2e8f0; border-radius: 9999px; cursor: grab; user-select: none; font-weight: 600; }
+        .dark .word-pill { background-color: #4b5563; color: white; }
+        .word-pill:active { cursor: grabbing; }
+        
+        .explanation-box { display: none; margin-top: 0.5rem; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.95rem; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark ::-webkit-scrollbar-track { background: #1f2937; }
+        .dark ::-webkit-scrollbar-thumb { background: #4b5563; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- Header / Navigation -->
+    <header class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-50 transition-colors duration-300">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-primary truncate">Mr. Rocha’s English Class: AT 1 Unit 8 Activity 7</h1>
+            <button id="darkModeToggle" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition" title="Toggle Dark Mode">
+                <i class="fas fa-moon text-xl dark:hidden"></i>
+                <i class="fas fa-sun text-xl hidden dark:block text-yellow-400"></i>
+            </button>
+        </div>
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 dark:bg-gray-700 h-2">
+            <div id="progressBar" class="bg-primary h-2 transition-all duration-500 w-0"></div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-5xl mx-auto w-full p-4 md:p-6 lg:p-8">
+        
+        <!-- Intro & User Info Section -->
+        <section id="section-intro" class="activity-section active bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <div class="text-center mb-6">
+                <img src="image1.jpg" alt="Welcome to English Class" onerror="this.src='https://placehold.co/800x300/4a90e2/ffffff?text=Image+1+Placeholder'" class="w-full max-w-2xl mx-auto rounded-lg shadow-md mb-4 object-cover max-h-80">
+                <h2 class="text-2xl font-bold mb-2">Welcome!</h2>
+                <p class="text-lg">Please enter your details to begin the interactive worksheet.</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6 justify-center items-center max-w-2xl mx-auto">
+                <div class="shiny-frame w-full md:w-1/2">
+                    <div class="bg-white dark:bg-gray-800 rounded-md p-2">
+                        <label for="userName" class="block text-sm font-semibold mb-1">Student Name:</label>
+                        <input type="text" id="userName" placeholder="Type your name here..." class="w-full p-2 border-2 border-gray-300 dark:border-gray-600 rounded focus:border-primary dark:focus:border-primary outline-none dark:bg-gray-700 transition">
+                    </div>
+                </div>
+                
+                <div class="shiny-frame w-full md:w-1/2">
+                    <div class="bg-white dark:bg-gray-800 rounded-md p-2 flex flex-col">
+                        <label for="userDate" class="block text-sm font-semibold mb-1">Select Date:</label>
+                        <div class="relative">
+                            <input type="date" id="userDate" class="w-full p-2 border-2 border-gray-300 dark:border-gray-600 rounded focus:border-primary outline-none dark:bg-gray-700 transition appearance-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity 1 -->
+        <section id="section-act1" class="activity-section bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-4 border-b-2 border-primary pb-2 text-primary">Activity 1: A2 Key for Schools</h2>
+            <p class="mb-6 font-semibold">For each question, choose the correct answer.</p>
+
+            <div id="act1-questions" class="space-y-8">
+                <!-- Injected via JS to keep HTML cleaner and manage loops -->
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button class="check-btn bg-secondary hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg shadow transition" onclick="checkActivity(1)">Check Answers</button>
+            </div>
+        </section>
+
+        <!-- Activity 2 -->
+        <section id="section-act2" class="activity-section bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-4 border-b-2 border-primary pb-2 text-primary">Activity 2: Reading Comprehension</h2>
+            
+            <div class="bg-gray-100 dark:bg-gray-700 p-6 rounded-lg mb-8 text-justify">
+                <h3 class="text-xl font-bold mb-4 text-center">The Wonderful World of Sports</h3>
+                <p class="mb-4">Sports such as soccer, tennis, and golf are popular all over the world with millions of people playing them or watching them on TV. But there are also many unusual sports that are not so well known. Here are four interesting examples.</p>
+                <p class="mb-4"><strong>1.</strong> Every year, on a small Chinese island, thousands of people arrive to celebrate a very special event: the Cheung Chau bun festival. The highlight of the festival is a race to the top of a very strange mountain. The mountain is made of metal and covered with a type of traditional Chinese bun. Spectators watch as three teams compete to see how many buns they can take from the mountain. The climb can be quite dangerous and people who want to take part must take a special training course.</p>
+                <p class="mb-4"><strong>2.</strong> Camel racing is a popular sport in many countries around the world, including Mongolia and Australia. But it is especially popular in the Middle East and each year, from late October to early April, many big races take place in countries such as the United Arab Emirates. As many as 70 camels race along sandy desert tracks for up to 16 km. The owners of the camels drive by the side of the animals shouting at them to run faster and cross the finish line before the others.</p>
+                <p class="mb-4"><strong>3.</strong> Bossaball is a very modern sport that was first played in 2005. It started in Spain, but it was the idea of a Belgian man called Filip Eyckmans. He wanted to create a sport that mixed together soccer, gymnastics, volleyball, and the Brazilian music of bossa nova. There are two trampolines with a net between them. The idea is for one team to hit the ball over the net and the other team to try to hit it back. The trampolines let the players jump very high, making the sport very exciting to watch. The sport is already popular in many countries around the world, including Brazil, Mexico, Turkey, Singapore, and Saudi Arabia.</p>
+                <p><strong>4.</strong> Chess boxing was the invention of Dutch artist Iepe Rubingh. His original idea was to create a piece of performance art, but it was so popular that it soon became a sport played in countries all over the world. The game is fairly simple. Two contestants compete against each other at chess and boxing. Each round of chess is followed by a round of boxing with a break of a minute between each round to give the players time to put on or take off their gloves. The first person to win either the chess match or the boxing match wins the game.</p>
+            </div>
+
+            <p class="font-bold mb-4">Read the text and answer the questions.</p>
+            <div id="act2-questions" class="space-y-6"></div>
+
+            <div class="mt-8 flex justify-end">
+                <button class="check-btn bg-secondary hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg shadow transition" onclick="checkActivity(2)">Check Answers</button>
+            </div>
+        </section>
+
+        <!-- Activity 3 -->
+        <section id="section-act3" class="activity-section bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-4 border-b-2 border-primary pb-2 text-primary">Activity 3: Open Questions</h2>
+            <p class="mb-4 font-semibold">Read the article again and answer the questions. <strong>Why ...</strong></p>
+            
+            <div id="act3-questions" class="space-y-6"></div>
+
+            <div class="mt-8 flex justify-end">
+                <button class="check-btn bg-secondary hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg shadow transition" onclick="checkActivity(3)">Check Answers</button>
+            </div>
+        </section>
+
+        <!-- Activity 4 -->
+        <section id="section-act4" class="activity-section bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-4 border-b-2 border-primary pb-2 text-primary">Activity 4: Vocabulary</h2>
+            <p class="mb-4">There are eight highlighted words in the article. Match the words with these meanings. Write the words.</p>
+            
+            <div class="bg-blue-50 dark:bg-blue-900/30 p-4 rounded mb-6 text-sm flex flex-wrap gap-3 justify-center">
+                <span class="font-bold">Word Bank:</span>
+                <span class="bg-white dark:bg-gray-700 px-2 py-1 rounded shadow-sm">take part</span>
+                <span class="bg-white dark:bg-gray-700 px-2 py-1 rounded shadow-sm">contestants</span>
+                <span class="bg-white dark:bg-gray-700 px-2 py-1 rounded shadow-sm">break</span>
+                <span class="bg-white dark:bg-gray-700 px-2 py-1 rounded shadow-sm">take place</span>
+                <span class="bg-white dark:bg-gray-700 px-2 py-1 rounded shadow-sm">race</span>
+                <span class="bg-white dark:bg-gray-700 px-2 py-1 rounded shadow-sm">spectators</span>
+                <span class="bg-white dark:bg-gray-700 px-2 py-1 rounded shadow-sm">cross</span>
+                <span class="bg-white dark:bg-gray-700 px-2 py-1 rounded shadow-sm">bun</span>
+            </div>
+
+            <div id="act4-questions" class="space-y-4"></div>
+
+            <div class="mt-8 flex justify-end">
+                <button class="check-btn bg-secondary hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg shadow transition" onclick="checkActivity(4)">Check Answers</button>
+            </div>
+        </section>
+
+        <!-- Activity 5 -->
+        <section id="section-act5" class="activity-section bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-4 border-b-2 border-primary pb-2 text-primary">Activity 5: Memorama Game</h2>
+            <p class="mb-4">Find the 6 matching pairs of key words from the reading.</p>
+            
+            <div id="memory-board" class="memory-grid max-w-2xl mx-auto"></div>
+            
+            <div id="act5-feedback" class="mt-4 text-center font-bold text-xl hidden"></div>
+
+            <div class="mt-8 flex justify-end">
+                <button class="check-btn bg-secondary hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg shadow transition" onclick="checkActivity(5)">Submit Game Result</button>
+            </div>
+        </section>
+
+        <!-- Activity 6 -->
+        <section id="section-act6" class="activity-section bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-4 border-b-2 border-primary pb-2 text-primary">Activity 6: Sentence Builder</h2>
+            <p class="mb-4 font-semibold">Drag and drop the words to form complete, complex sentences based on the reading. Use the audio button to hear the correct sentence!</p>
+            
+            <div id="act6-questions" class="space-y-8"></div>
+
+            <div class="mt-8 flex justify-end">
+                <button class="check-btn bg-secondary hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg shadow transition" onclick="checkActivity(6)">Check Answers</button>
+            </div>
+        </section>
+
+        <!-- Activity 7 -->
+        <section id="section-act7" class="activity-section bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-4 border-b-2 border-primary pb-2 text-primary">Activity 7: Self-Evaluation</h2>
+            <p class="mb-4">Evaluate your own learning. Rate the following statements from 1 (Strongly Disagree) to 5 (Strongly Agree).</p>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100 dark:bg-gray-700">
+                            <th class="p-3 border-b border-gray-300 dark:border-gray-600">Statement</th>
+                            <th class="p-3 border-b border-gray-300 dark:border-gray-600 text-center">1</th>
+                            <th class="p-3 border-b border-gray-300 dark:border-gray-600 text-center">2</th>
+                            <th class="p-3 border-b border-gray-300 dark:border-gray-600 text-center">3</th>
+                            <th class="p-3 border-b border-gray-300 dark:border-gray-600 text-center">4</th>
+                            <th class="p-3 border-b border-gray-300 dark:border-gray-600 text-center">5</th>
+                        </tr>
+                    </thead>
+                    <tbody id="act7-questions"></tbody>
+                </table>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button class="check-btn bg-secondary hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg shadow transition" onclick="checkActivity(7)">Complete Evaluation</button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="section-results" class="activity-section bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
+            <h2 class="text-3xl font-bold mb-6 text-center text-primary">Overall Results & Feedback</h2>
+            
+            <div class="text-center mb-8">
+                <p class="text-xl">Student: <span id="res-name" class="font-bold text-secondary"></span></p>
+                <p class="text-lg">Date: <span id="res-date" class="font-bold"></span></p>
+                <div class="mt-4 p-6 bg-gray-50 dark:bg-gray-700 rounded-xl shadow-inner inline-block">
+                    <p class="text-4xl font-bold text-primary mb-2" id="res-score-display">0%</p>
+                    <p class="text-lg font-semibold" id="res-feedback-msg"></p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white dark:bg-gray-900 p-4 rounded-lg shadow border dark:border-gray-700">
+                    <canvas id="barChart"></canvas>
+                </div>
+                <div class="bg-white dark:bg-gray-900 p-4 rounded-lg shadow border dark:border-gray-700 flex justify-center items-center">
+                    <canvas id="pieChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-bold mb-4 text-primary"><i class="fas fa-lightbulb text-yellow-400 mr-2"></i> 8 Specific Recommendations</h3>
+            <ul id="recommendations-list" class="space-y-3 bg-blue-50 dark:bg-gray-700 p-6 rounded-lg border-l-4 border-blue-500">
+                <!-- Injected via JS -->
+            </ul>
+
+            <h3 class="text-2xl font-bold mt-10 mb-4 text-primary">Review Activities</h3>
+            <div class="flex flex-wrap gap-3 justify-center" id="review-buttons">
+                <!-- Nav buttons injected via JS -->
+            </div>
+        </section>
+
+        <!-- Navigation Controls -->
+        <div class="flex justify-between mt-8 sticky bottom-4 z-40 bg-white/90 dark:bg-gray-800/90 p-4 rounded-lg shadow-lg backdrop-blur">
+            <button id="btn-prev" class="bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-500 text-gray-800 dark:text-white font-bold py-2 px-4 rounded shadow transition flex items-center gap-2" onclick="navigate(-1)">
+                <i class="fas fa-arrow-left"></i> Previous
+            </button>
+            <button id="btn-submit" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-8 rounded shadow transition hidden text-lg" onclick="showResults()">
+                Submit All <i class="fas fa-paper-plane ml-2"></i>
+            </button>
+            <button id="btn-next" class="bg-primary hover:bg-blue-600 text-white font-bold py-2 px-4 rounded shadow transition flex items-center gap-2" onclick="navigate(1)">
+                Next <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        // --- Data & State ---
+        const totalActivities = 7;
+        let currentSection = 0; // 0 is intro, 1-7 are activities, 8 is results
+        let isDarkMode = false;
+        
+        // Tracking state
+        const state = {
+            act1Checked: false, act2Checked: false, act3Checked: false,
+            act4Checked: false, act5Checked: false, act6Checked: false, act7Checked: false,
+            scores: { act1: 0, act2: 0, act3: 0, act4: 0, act5: 0, act6: 0, act7: 0 },
+            maxScores: { act1: 6, act2: 8, act3: 6, act4: 7, act5: 6, act6: 10, act7: 5 }
+        };
+
+        // --- Activity Data ---
+        const act1Data = [
+            { img: 'image2.jpg', txt: '1. Select the correct answer.', opts: ['A The bike for sale is not for young children.', 'B The bike is not very good anymore.', 'C James is selling the bike because he doesn’t like the colour.'], ans: 0, exp: "A is correct. The bike is suitable for teenagers or adults, not young children. B is incorrect because it's in 'good condition'. C is incorrect; colour isn't the reason." },
+            { img: 'image3.jpg', txt: '2. Select the correct answer.', opts: ['A Sarah has got tickets for her and for Karen.', 'B Sarah hopes that Karen comes with her.', 'C Sarah hopes that Karen pays for her ticket.'], ans: 1, exp: "B is correct. She is inviting Karen to come. A is wrong because she hasn't bought Karen's ticket yet. C is wrong because payment isn't mentioned." },
+            { img: 'image4.jpg', txt: '3. Select the correct answer.', opts: ['A You can get a discount on tickets by booking online or at the zoo.', 'B If you visit the zoo alone, tickets are more expensive.', 'C Only groups of ten or more can book zoo tickets this weekend.'], ans: 1, exp: "B is correct. Group discounts make individual tickets relatively more expensive. A is wrong; discount might just be online. C is wrong; anyone can book." },
+            { img: 'image5.jpg', txt: '4. Select the correct answer.', opts: ['A Nick knows Tony can’t be at football practice when it starts.', 'B Nick wants to go to football practice a little earlier than Tony.', 'C Nick wants to be with Tony, but doesn’t want to go to football practice.'], ans: 0, exp: "A is correct. Nick knows Tony will be late. B and C do not fit the context of the message." },
+            { img: 'image6.jpg', txt: '5. Select the correct answer.', opts: ['A The cake shop is only open after 3 pm.', 'B You can only get strawberry cakes from 3 to 6.', 'C Two cakes will cost the same as one.'], ans: 2, exp: "C is correct. 'Buy one get one free' means two cost the price of one. A and B are misinterpretations of the offer time." },
+            { img: 'image7.jpg', txt: '6. Anne wrote this message...', opts: ['A to check if Liz finished her story.', 'B to let Liz know what they did in class today.', 'C to tell her about something she needs to do.'], ans: 2, exp: "C is correct. She is reminding her of a task/homework." }
+        ];
+
+        const act2Data = [
+            { q: "1. What is the main idea of the passage?", opts: ["A. Soccer is the world's most popular sport.", "B. There are many unusual sports enjoyed around the world.", "C. Sports are becoming less popular every year.", "D. Traditional sports are better than modern sports."], ans: 1 },
+            { q: "2. What is the mountain in the Cheung Chau Bun Festival made of?", opts: ["A. Stone covered with flowers", "B. Wood covered with fruit", "C. Metal covered with traditional Chinese buns", "D. Ice covered with snow"], ans: 2 },
+            { q: "3. Why must people take a special training course before participating in the Cheung Chau Bun Festival?", opts: ["A. The climb can be dangerous.", "B. They need to learn how to bake buns.", "C. They must learn Chinese.", "D. They have to train the spectators."], ans: 0 },
+            { q: "4. During camel races, what do the owners do?", opts: ["A. Ride on the camels.", "B. Walk behind the camels.", "C. Drive beside the camels and encourage them.", "D. Wait at the finish line."], ans: 2 },
+            { q: "5. Which sports inspired Bossaball?", opts: ["A. Basketball, baseball, tennis, and swimming", "B. Soccer, gymnastics, volleyball, and Brazilian music", "C. Golf, hockey, rugby, and cycling", "D. Baseball, soccer, boxing, and tennis"], ans: 1 },
+            { q: "6. Where was Bossaball first played?", opts: ["A. Belgium", "B. Brazil", "C. Spain", "D. Mexico"], ans: 2 },
+            { q: "7. How does a player win a chess boxing match?", opts: ["A. By winning both the chess game and the boxing match", "B. By winning either the chess game or the boxing match", "C. By knocking out the opponent only", "D. By scoring the most boxing points"], ans: 1 },
+            { q: "8. Which statement is true according to the passage?", opts: ["A. Camel races are held only in Australia.", "B. Chess boxing was originally created as performance art.", "C. Bossaball uses only one trampoline.", "D. The Cheung Chau Bun Festival is held every five years."], ans: 1 }
+        ];
+
+        const act3Data = [
+            { q: "1. do thousands of people go to a Chinese island every year?", key: ["celebrate", "festival", "bun"], exp: "Expected: To celebrate the Cheung Chau bun festival." },
+            { q: "2. do people climb the metal mountain?", key: ["how many", "buns", "take"], exp: "Expected: To see how many buns they can take from the mountain." },
+            { q: "3. do camel owners drive beside the camels and shout?", key: ["run", "faster"], exp: "Expected: To make them run faster." },
+            { q: "4. did Filip Eyckmans create bossaball?", key: ["mix", "soccer", "gymnastics", "volleyball"], exp: "Expected: He wanted to create a sport that mixed soccer, gymnastics, volleyball, and bossa nova music." },
+            { q: "5. is bossaball exciting to watch?", key: ["jump", "high"], exp: "Expected: Because the players jump very high in the air." },
+            { q: "6. do people playing chess boxing stop for one minute?", key: ["put", "take", "gloves", "time"], exp: "Expected: To give the players time to put on or take off their gloves." }
+        ];
+
+        const act4Data = [
+            { def: "0 are involved in an activity or sport", ans: "take part", disabled: true },
+            { def: "1 the people who try to win a race / game / quiz (etc.)", ans: "contestants" },
+            { def: "2 a short time between two things", ans: "break" },
+            { def: "3 happen", ans: "take place" },
+            { def: "4 a competition to see who is the fastest at something", ans: "race" },
+            { def: "5 people who watch a race or game", ans: "spectators" },
+            { def: "6 to go across from one side of something to another", ans: "cross" },
+            { def: "7 a small, sweet cake (usually round)", ans: "bun" }
+        ];
+
+        const act5Words = ["mountain", "bun", "desert", "camel", "trampoline", "chess"];
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+
+        const act6Data = [
+            "Thousands of people celebrate the bun festival.",
+            "The mountain is made of metal.",
+            "Three teams compete to take the buns.",
+            "Camel racing is popular in the Middle East.",
+            "The owners drive by the side of the camels.",
+            "Bossaball mixed soccer, gymnastics, and volleyball.",
+            "The trampolines let the players jump very high.",
+            "Chess boxing was the invention of a Dutch artist.",
+            "Two contestants compete at chess and boxing.",
+            "The first person to win either match wins."
+        ];
+        let sortables = [];
+
+        const act7Data = [
+            "I understood the main idea of the reading text clearly.",
+            "I could easily find specific details in the text to answer questions.",
+            "I learned and can remember the new vocabulary words from Activity 4.",
+            "I can form complex sentences using the ideas from the text.",
+            "I feel confident about the grammar and vocabulary covered in this unit."
+        ];
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initDarkMode();
+            renderAct1();
+            renderAct2();
+            renderAct3();
+            renderAct4();
+            initMemoryGame();
+            renderAct6();
+            renderAct7();
+            updateNavigation();
+        });
+
+        function initDarkMode() {
+            const toggleBtn = document.getElementById('darkModeToggle');
+            toggleBtn.addEventListener('click', () => {
+                isDarkMode = !isDarkMode;
+                document.documentElement.classList.toggle('dark', isDarkMode);
+            });
+        }
+
+        // --- Render Functions ---
+
+        function renderAct1() {
+            const container = document.getElementById('act1-questions');
+            act1Data.forEach((q, i) => {
+                let html = `
+                    <div class="shiny-frame mb-6">
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-md">
+                            <img src="${q.img}" alt="Question Image ${i+1}" onerror="this.src='https://placehold.co/400x200/ddd/333?text=Image+${i+2}+Placeholder'" class="w-full max-w-sm mx-auto mb-4 rounded shadow object-contain max-h-48">
+                            <p class="font-bold mb-3">${q.txt}</p>
+                            <div class="space-y-2 pl-2">
+                `;
+                q.opts.forEach((opt, j) => {
+                    html += `
+                        <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                            <input type="radio" name="act1_q${i}" value="${j}" class="form-radio h-5 w-5 text-primary">
+                            <span>${opt}</span>
+                        </label>
+                    `;
+                });
+                html += `
+                            </div>
+                            <div id="act1_exp_${i}" class="explanation-box mt-3 text-white"></div>
+                        </div>
+                    </div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        function renderAct2() {
+            const container = document.getElementById('act2-questions');
+            act2Data.forEach((q, i) => {
+                let html = `
+                    <div class="shiny-frame mb-4">
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-md">
+                            <p class="font-bold mb-2">${q.q}</p>
+                            <div class="space-y-2 pl-2">
+                `;
+                q.opts.forEach((opt, j) => {
+                    html += `
+                        <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                            <input type="radio" name="act2_q${i}" value="${j}" class="form-radio h-5 w-5 text-primary">
+                            <span>${opt}</span>
+                        </label>
+                    `;
+                });
+                html += `
+                            </div>
+                            <div id="act2_exp_${i}" class="explanation-box mt-3 text-white"></div>
+                        </div>
+                    </div>`;
+                container.innerHTML += html;
+            });
+        }
+
+        function renderAct3() {
+            const container = document.getElementById('act3-questions');
+            act3Data.forEach((q, i) => {
+                container.innerHTML += `
+                    <div class="shiny-frame mb-4">
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-md">
+                            <label class="block font-bold mb-2">${q.q}</label>
+                            <input type="text" id="act3_q${i}" class="w-full p-2 border-2 border-gray-300 dark:border-gray-600 rounded focus:border-primary outline-none dark:bg-gray-700 transition" placeholder="Type your answer...">
+                            <div id="act3_exp_${i}" class="explanation-box mt-3 text-white"></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderAct4() {
+            const container = document.getElementById('act4-questions');
+            act4Data.forEach((q, i) => {
+                container.innerHTML += `
+                    <div class="flex flex-col md:flex-row md:items-center gap-3 mb-3 p-2 bg-white dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700">
+                        <span class="flex-grow text-sm md:text-base">${q.def}</span>
+                        <div class="shiny-frame w-full md:w-48 shrink-0">
+                            <div class="bg-white dark:bg-gray-800 p-1 rounded-sm">
+                                <input type="text" id="act4_q${i}" class="w-full p-1 border border-gray-300 dark:border-gray-600 rounded text-center focus:border-primary outline-none dark:bg-gray-700" ${q.disabled ? 'value="'+q.ans+'" disabled' : 'placeholder="..."'}>
+                            </div>
+                        </div>
+                        <div id="act4_icon_${i}" class="w-6 text-center text-xl"></div>
+                    </div>
+                `;
+            });
+        }
+
+        function initMemoryGame() {
+            const board = document.getElementById('memory-board');
+            let words = [...act5Words, ...act5Words];
+            // Shuffle
+            for (let i = words.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [words[i], words[j]] = [words[j], words[i]];
+            }
+            
+            words.forEach((word, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.dataset.word = word;
+                card.dataset.index = index;
+                card.innerHTML = `
+                    <div class="memory-card-inner">
+                        <div class="memory-card-front"><i class="fas fa-question text-3xl opacity-50"></i></div>
+                        <div class="memory-card-back">${word}</div>
+                    </div>
+                `;
+                card.addEventListener('click', () => flipCard(card));
+                board.appendChild(card);
+            });
+        }
+
+        function flipCard(card) {
+            if (state.act5Checked || flippedCards.length >= 2 || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+            
+            card.classList.add('flipped');
+            flippedCards.push(card);
+            
+            if (flippedCards.length === 2) {
+                setTimeout(checkMatch, 1000);
+            }
+        }
+
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            if (card1.dataset.word === card2.dataset.word) {
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                matchedPairs++;
+                if (matchedPairs === act5Words.length) {
+                    document.getElementById('act5-feedback').textContent = "Excellent! You found all matches.";
+                    document.getElementById('act5-feedback').classList.remove('hidden');
+                    document.getElementById('act5-feedback').classList.add('text-green-500');
+                }
+            } else {
+                card1.classList.remove('flipped');
+                card2.classList.remove('flipped');
+            }
+            flippedCards = [];
+        }
+
+        function renderAct6() {
+            const container = document.getElementById('act6-questions');
+            act6Data.forEach((sentence, i) => {
+                let words = sentence.replace('.', '').split(' ');
+                // Shuffle words
+                for (let j = words.length - 1; j > 0; j--) {
+                    const k = Math.floor(Math.random() * (j + 1));
+                    [words[j], words[k]] = [words[k], words[j]];
+                }
+
+                let html = `
+                    <div class="shiny-frame mb-6">
+                        <div class="bg-white dark:bg-gray-800 p-4 rounded-md">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-bold text-gray-500">Sentence ${i+1}</span>
+                                <button onclick="speakSentence('${sentence.replace(/'/g, "\\'")}')" class="text-primary hover:text-blue-700 p-2 rounded-full bg-blue-50 dark:bg-gray-700 transition" title="Listen to sentence">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                            </div>
+                            <p class="text-sm mb-2 text-gray-600 dark:text-gray-400">Drag words here to form the sentence:</p>
+                            <div id="act6_drop_${i}" class="sentence-bank bg-gray-50 dark:bg-gray-900 min-h-[60px] mb-4"></div>
+                            <p class="text-sm mb-2 text-gray-600 dark:text-gray-400">Word Bank:</p>
+                            <div id="act6_drag_${i}" class="sentence-bank bg-gray-100 dark:bg-gray-700">
+                `;
+                words.forEach((w, j) => {
+                    html += `<div class="word-pill shadow">${w}</div>`;
+                });
+                html += `
+                            </div>
+                            <div id="act6_exp_${i}" class="explanation-box mt-3 text-white"></div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+
+            // Initialize SortableJS after rendering
+            setTimeout(() => {
+                act6Data.forEach((_, i) => {
+                    const dropZone = document.getElementById(`act6_drop_${i}`);
+                    const dragZone = document.getElementById(`act6_drag_${i}`);
+                    
+                    const sort1 = new Sortable(dropZone, { group: `shared_${i}`, animation: 150 });
+                    const sort2 = new Sortable(dragZone, { group: `shared_${i}`, animation: 150 });
+                    sortables.push(sort1, sort2);
+                });
+            }, 100);
+        }
+
+        function speakSentence(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-GB'; 
+                utterance.rate = 0.9; // Slightly slower for clarity
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Text-to-speech is not supported in this browser.");
+            }
+        }
+
+        function renderAct7() {
+            const tbody = document.getElementById('act7-questions');
+            act7Data.forEach((q, i) => {
+                let row = `<tr class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                    <td class="p-3 text-sm md:text-base">${q}</td>`;
+                for (let j = 1; j <= 5; j++) {
+                    row += `<td class="p-3 text-center"><input type="radio" name="act7_q${i}" value="${j}" class="form-radio h-5 w-5 text-primary"></td>`;
+                }
+                row += `</tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // --- Checking Logic ---
+
+        function checkActivity(actNum) {
+            if (state[`act${actNum}Checked`]) return;
+            
+            let score = 0;
+            let btn = document.querySelector(`#section-act${actNum} .check-btn`);
+
+            switch(actNum) {
+                case 1:
+                    act1Data.forEach((q, i) => {
+                        let selected = document.querySelector(`input[name="act1_q${i}"]:checked`);
+                        let expBox = document.getElementById(`act1_exp_${i}`);
+                        expBox.style.display = 'block';
+                        
+                        // Disable inputs
+                        document.querySelectorAll(`input[name="act1_q${i}"]`).forEach(el => el.disabled = true);
+
+                        if (selected && parseInt(selected.value) === q.ans) {
+                            score++;
+                            expBox.classList.add('bg-green-500');
+                            expBox.innerHTML = `<strong>Correct!</strong> ${q.exp}`;
+                        } else {
+                            expBox.classList.add('bg-red-500');
+                            expBox.innerHTML = `<strong>Incorrect.</strong> ${q.exp}`;
+                        }
+                    });
+                    break;
+
+                case 2:
+                    act2Data.forEach((q, i) => {
+                        let selected = document.querySelector(`input[name="act2_q${i}"]:checked`);
+                        let expBox = document.getElementById(`act2_exp_${i}`);
+                        expBox.style.display = 'block';
+                        
+                        document.querySelectorAll(`input[name="act2_q${i}"]`).forEach(el => el.disabled = true);
+
+                        if (selected && parseInt(selected.value) === q.ans) {
+                            score++;
+                            expBox.classList.add('bg-green-500');
+                            expBox.innerHTML = `<strong>Correct!</strong>`;
+                        } else {
+                            expBox.classList.add('bg-red-500');
+                            let correctLetter = String.fromCharCode(65 + q.ans);
+                            expBox.innerHTML = `<strong>Incorrect.</strong> The correct answer is ${correctLetter}.`;
+                        }
+                    });
+                    break;
+
+                case 3:
+                    act3Data.forEach((q, i) => {
+                        let input = document.getElementById(`act3_q${i}`);
+                        let val = input.value.toLowerCase();
+                        let expBox = document.getElementById(`act3_exp_${i}`);
+                        expBox.style.display = 'block';
+                        input.disabled = true;
+
+                        // Check if at least one keyword is present for partial logic, or just mark reviewed
+                        let matchCount = q.key.filter(k => val.includes(k)).length;
+                        
+                        if (matchCount > 0) {
+                            score++;
+                            expBox.classList.add('bg-green-500');
+                            expBox.innerHTML = `<strong>Good job!</strong> ${q.exp}`;
+                        } else {
+                            expBox.classList.add(val.trim() === '' ? 'bg-gray-500' : 'bg-yellow-500');
+                            expBox.innerHTML = `<strong>Review your answer.</strong> ${q.exp}`;
+                        }
+                    });
+                    break;
+
+                case 4:
+                    act4Data.forEach((q, i) => {
+                        if (q.disabled) return; // Skip 0
+                        let input = document.getElementById(`act4_q${i}`);
+                        let icon = document.getElementById(`act4_icon_${i}`);
+                        input.disabled = true;
+
+                        if (input.value.trim().toLowerCase() === q.ans.toLowerCase()) {
+                            score++;
+                            icon.innerHTML = '<i class="fas fa-check text-green-500"></i>';
+                            input.classList.add('bg-green-100', 'dark:bg-green-900');
+                        } else {
+                            icon.innerHTML = '<i class="fas fa-times text-red-500"></i>';
+                            input.classList.add('bg-red-100', 'dark:bg-red-900');
+                            input.value = q.ans; // Show correct answer
+                        }
+                    });
+                    break;
+
+                case 5:
+                    score = matchedPairs; // 1 pt per pair
+                    document.getElementById('act5-feedback').textContent = `Game Over. You found ${matchedPairs} out of 6 pairs.`;
+                    document.getElementById('act5-feedback').classList.remove('hidden');
+                    break;
+
+                case 6:
+                    act6Data.forEach((sentence, i) => {
+                        let dropZone = document.getElementById(`act6_drop_${i}`);
+                        let userSentence = Array.from(dropZone.children).map(el => el.textContent).join(' ');
+                        let cleanTarget = sentence.replace('.', '');
+                        let expBox = document.getElementById(`act6_exp_${i}`);
+                        expBox.style.display = 'block';
+                        
+                        // Disable sorting
+                        sortables.forEach(s => s.option("disabled", true));
+
+                        if (userSentence === cleanTarget) {
+                            score++;
+                            expBox.classList.add('bg-green-500');
+                            expBox.innerHTML = `<strong>Correct!</strong> <button onclick="speakSentence('${sentence.replace(/'/g, "\\'")}')" class="underline ml-2">Listen</button>`;
+                        } else {
+                            expBox.classList.add('bg-red-500');
+                            expBox.innerHTML = `<strong>Incorrect.</strong> Correct order: <em>${cleanTarget}</em>`;
+                        }
+                    });
+                    break;
+
+                case 7:
+                    let answeredCount = 0;
+                    act7Data.forEach((q, i) => {
+                        let selected = document.querySelector(`input[name="act7_q${i}"]:checked`);
+                        document.querySelectorAll(`input[name="act7_q${i}"]`).forEach(el => el.disabled = true);
+                        if(selected) {
+                            score += parseInt(selected.value);
+                            answeredCount++;
+                        }
+                    });
+                    // For activity 7, score is just completion/reflection based. We'll give max points if they answered all.
+                    if (answeredCount === act7Data.length) {
+                        score = state.maxScores.act7;
+                    } else {
+                        score = Math.floor((answeredCount / act7Data.length) * state.maxScores.act7);
+                    }
+                    break;
+            }
+
+            state[`act${actNum}Checked`] = true;
+            state.scores[`act${actNum}`] = score;
+            
+            btn.textContent = "Checked";
+            btn.classList.replace('bg-secondary', 'bg-gray-400');
+            btn.classList.remove('hover:bg-yellow-600');
+            btn.disabled = true;
+        }
+
+        // --- Navigation ---
+        function navigate(dir) {
+            // Save details if on intro
+            if (currentSection === 0) {
+                const name = document.getElementById('userName').value.trim();
+                const date = document.getElementById('userDate').value;
+                if (!name || !date) {
+                    alert("Please enter your name and select a date before starting.");
+                    return;
+                }
+            }
+
+            document.querySelectorAll('.activity-section').forEach(el => el.classList.remove('active'));
+            currentSection += dir;
+            
+            if (currentSection < 0) currentSection = 0;
+            if (currentSection > totalActivities) currentSection = totalActivities;
+
+            let targetId = currentSection === 0 ? 'section-intro' : `section-act${currentSection}`;
+            document.getElementById(targetId).classList.add('active');
+            
+            updateNavigation();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateNavigation() {
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnSubmit = document.getElementById('btn-submit');
+            const progressBar = document.getElementById('progressBar');
+
+            if (currentSection === 0) {
+                btnPrev.style.visibility = 'hidden';
+                btnNext.style.display = 'flex';
+                btnSubmit.classList.add('hidden');
+            } else if (currentSection === totalActivities) {
+                btnPrev.style.visibility = 'visible';
+                btnNext.style.display = 'none';
+                btnSubmit.classList.remove('hidden');
+            } else if (currentSection > totalActivities) {
+                // Results screen
+                btnPrev.style.visibility = 'hidden';
+                btnNext.style.display = 'none';
+                btnSubmit.classList.add('hidden');
+            } else {
+                btnPrev.style.visibility = 'visible';
+                btnNext.style.display = 'flex';
+                btnSubmit.classList.remove('hidden'); // allow submit anytime from activity 1 onwards
+            }
+
+            let progressPercentage = (currentSection / totalActivities) * 100;
+            if (currentSection > totalActivities) progressPercentage = 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+
+        // --- Results & Charts ---
+        let chartsRendered = false;
+
+        function showResults() {
+            // Auto-check any unchecked activities before showing results
+            for (let i = 1; i <= 7; i++) {
+                if (!state[`act${i}Checked`]) checkActivity(i);
+            }
+
+            document.querySelectorAll('.activity-section').forEach(el => el.classList.remove('active'));
+            currentSection = totalActivities + 1; // move to results
+            document.getElementById('section-results').classList.add('active');
+            updateNavigation();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            document.getElementById('res-name').textContent = document.getElementById('userName').value || "Student";
+            document.getElementById('res-date').textContent = document.getElementById('userDate').value || "N/A";
+
+            let totalScore = 0;
+            let totalMax = 0;
+            for (let key in state.scores) { totalScore += state.scores[key]; }
+            for (let key in state.maxScores) { totalMax += state.maxScores[key]; }
+            
+            let percentage = Math.round((totalScore / totalMax) * 100);
+            document.getElementById('res-score-display').textContent = `${percentage}% (${totalScore}/${totalMax})`;
+            
+            let feedback = document.getElementById('res-feedback-msg');
+            if (percentage >= 90) { feedback.textContent = "Outstanding performance!"; feedback.className = "text-lg font-bold text-green-600"; }
+            else if (percentage >= 70) { feedback.textContent = "Good job! A solid effort."; feedback.className = "text-lg font-bold text-blue-600"; }
+            else { feedback.textContent = "Keep practicing! Review the recommendations below."; feedback.className = "text-lg font-bold text-yellow-600"; }
+
+            generateRecommendations(percentage);
+            renderReviewButtons();
+            
+            if (!chartsRendered) {
+                drawCharts();
+                chartsRendered = true;
+            }
+        }
+
+        function generateRecommendations(overallPct) {
+            const list = document.getElementById('recommendations-list');
+            list.innerHTML = '';
+            
+            let recs = [
+                "<strong>1. Reading Comprehension:</strong> " + (state.scores.act2 < 6 ? "Review paragraph structures and scan for key details in longer texts." : "Great job identifying main ideas and details in texts."),
+                "<strong>2. Vocabulary Retention:</strong> " + (state.scores.act4 < 5 ? "Practice using flashcards for new vocabulary from the readings." : "Strong vocabulary skills demonstrated. Keep learning synonyms!"),
+                "<strong>3. Grammar & Sentence Structure:</strong> " + (state.scores.act6 < 7 ? "Pay closer attention to subject-verb-object order in complex sentences." : "Excellent sentence building skills!"),
+                "<strong>4. Multiple Choice Strategy:</strong> " + (state.scores.act1 < 4 ? "Always read all options carefully before selecting to avoid distractors." : "You have a solid strategy for answering multiple choice questions."),
+                "<strong>5. Open Questions:</strong> " + (state.scores.act3 < 4 ? "Try to locate specific keywords from the question in the text to find the exact answer." : "Good work extracting specific information for open questions."),
+                "<strong>6. Memory & Focus:</strong> " + (state.scores.act5 < 4 ? "Activities like the memorama help train focus; try summarizing texts after reading." : "Great cognitive focus during the matching game."),
+                "<strong>7. Listening Practice:</strong> Use the audio buttons in Activity 6 repeatedly to improve pronunciation and listening comprehension.",
+                "<strong>8. Self-Evaluation:</strong> Always reflect honestly on your learning process (Activity 7) to identify personal areas for growth."
+            ];
+
+            recs.forEach(rec => {
+                let li = document.createElement('li');
+                li.innerHTML = rec;
+                list.appendChild(li);
+            });
+        }
+
+        function drawCharts() {
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            
+            const scoresData = [
+                (state.scores.act1/state.maxScores.act1)*100,
+                (state.scores.act2/state.maxScores.act2)*100,
+                (state.scores.act3/state.maxScores.act3)*100,
+                (state.scores.act4/state.maxScores.act4)*100,
+                (state.scores.act5/state.maxScores.act5)*100,
+                (state.scores.act6/state.maxScores.act6)*100,
+                (state.scores.act7/state.maxScores.act7)*100
+            ];
+
+            const bgColors = [
+                'rgba(255, 99, 132, 0.7)',
+                'rgba(54, 162, 235, 0.7)',
+                'rgba(255, 206, 86, 0.7)',
+                'rgba(75, 192, 192, 0.7)',
+                'rgba(153, 102, 255, 0.7)',
+                'rgba(255, 159, 64, 0.7)',
+                'rgba(199, 199, 199, 0.7)'
+            ];
+
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Act 1', 'Act 2', 'Act 3', 'Act 4', 'Act 5', 'Act 6', 'Act 7'],
+                    datasets: [{
+                        label: 'Score Percentage per Activity',
+                        data: scoresData,
+                        backgroundColor: bgColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: { y: { beginAtZero: true, max: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Calculate overall correct vs incorrect
+            let totalScore = 0; let totalMax = 0;
+            for (let key in state.scores) totalScore += state.scores[key];
+            for (let key in state.maxScores) totalMax += state.maxScores[key];
+            let incorrect = totalMax - totalScore;
+
+            new Chart(pieCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Correct', 'Incorrect/Missed'],
+                    datasets: [{
+                        data: [totalScore, incorrect],
+                        backgroundColor: ['#4caf50', '#f44336']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function renderReviewButtons() {
+            const container = document.getElementById('review-buttons');
+            container.innerHTML = '';
+            for (let i = 1; i <= 7; i++) {
+                let btn = document.createElement('button');
+                btn.className = "bg-primary hover:bg-blue-600 text-white font-bold py-2 px-4 rounded shadow transition text-sm";
+                btn.textContent = `Review Activity ${i}`;
+                btn.onclick = () => {
+                    document.querySelectorAll('.activity-section').forEach(el => el.classList.remove('active'));
+                    document.getElementById(`section-act${i}`).classList.add('active');
+                    currentSection = i;
+                    updateNavigation();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+                container.appendChild(btn);
+            }
+        }
+    </script>
+</body>
+</html>
